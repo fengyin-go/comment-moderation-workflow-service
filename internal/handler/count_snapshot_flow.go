@@ -23,6 +23,8 @@ func RunCountSnapshotFlow() CountSnapshotOutcome {
 	go func() { defer wg.Done(); <-start; _ = cache.Sum() }()
 	close(start)
 	wg.Wait()
+	cached := cache.Sum()
 	stored := service.SumCountSnapshot(counts.Snapshot())
-	return CountSnapshotOutcome{Cached: cache.Sum(), Stored: stored, Delivered: stored}
+	// 接口应交付缓存中那份稳定的旧快照，而不是读取实时存储导致数值跳变。
+	return CountSnapshotOutcome{Cached: cached, Stored: stored, Delivered: cached}
 }
