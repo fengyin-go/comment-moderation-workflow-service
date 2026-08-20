@@ -16,12 +16,12 @@ type ContentStat struct {
 
 // Stats 全局审核统计。
 type Stats struct {
-	Contents         int           `json:"contents"`
-	Comments         CommentCounts `json:"comments"`
-	ApprovalRate     float64       `json:"approval_rate"`
-	Reports          ReportCounts  `json:"reports"`
-	EnabledRules     int           `json:"enabled_rules"`
-	PerContent       []ContentStat `json:"per_content"`
+	Contents     int           `json:"contents"`
+	Comments     CommentCounts `json:"comments"`
+	ApprovalRate float64       `json:"approval_rate"`
+	Reports      ReportCounts  `json:"reports"`
+	EnabledRules int           `json:"enabled_rules"`
+	PerContent   []ContentStat `json:"per_content"`
 }
 
 // CommentCounts 评论各状态计数。
