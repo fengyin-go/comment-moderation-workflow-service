@@ -23,7 +23,8 @@ func RunGatewayModeration(g *ScriptedGateway, attempts *store.GatewayAttemptStor
 		attempts.Stage()
 		err := model.NormalizeGatewayError(g.Call())
 		if err != nil {
-			attempts.Commit("moderation-request")
+			// 失败的尝试不应落库：业务拒绝直接返回，临时故障回滚后重试。
+			attempts.Rollback()
 			if model.IsBusinessGatewayError(err) {
 				return GatewayOutcome{Status: 422, Calls: g.Calls, Writes: attempts.Writes()}
 			}

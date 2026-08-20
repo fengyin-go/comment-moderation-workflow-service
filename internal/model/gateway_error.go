@@ -1,6 +1,9 @@
 package model
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 type GatewayError struct{ Kind, Message string }
 
@@ -10,7 +13,8 @@ func NormalizeGatewayError(err error) error {
 	if err == nil {
 		return nil
 	}
-	return errors.New(err.Error())
+	// 保留原始错误类型，使 IsBusinessGatewayError 能通过 errors.As 识别业务拒绝。
+	return fmt.Errorf("%w", err)
 }
 
 func IsBusinessGatewayError(err error) bool {
