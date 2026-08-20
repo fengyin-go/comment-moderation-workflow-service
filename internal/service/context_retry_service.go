@@ -15,21 +15,25 @@ type ContextClient struct {
 	once      sync.Once
 }
 
-func (c *ContextClient) Call(context.Context) {
+func (c *ContextClient) Call(ctx context.Context) {
 	c.mu.Lock()
 	c.calls++
 	c.mu.Unlock()
 	c.once.Do(func() { close(c.AfterCall) })
-	time.Sleep(time.Millisecond)
+	select {
+	case <-time.After(time.Millisecond):
+	case <-ctx.Done():
+	}
 }
 
 func (c *ContextClient) Calls() int { c.mu.Lock(); defer c.mu.Unlock(); return c.calls }
 
 func ProcessContextRequest(req model.ContextRequest, contexts *store.RequestContextStore, client *ContextClient) error {
-	if err := contexts.Context(req).Err(); err != nil {
-		return err
-	}
+	ctx := contexts.Context(req)
 	for i := 0; i < 4; i++ {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		client.Call(req.DownstreamContext)
 	}
 	return nil

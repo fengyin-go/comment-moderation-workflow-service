@@ -24,8 +24,9 @@ func RunContextRequestFlow() ContextRequestOutcome {
 	<-client.AfterCall
 	cancelFirst()
 	<-done
+	firstCalls := client.Calls()
 	secondCtx, cancelSecond := context.WithCancel(context.Background())
 	defer cancelSecond()
 	err := service.ProcessContextRequest(model.NewContextRequest(secondCtx, "second"), contexts, client)
-	return ContextRequestOutcome{FirstCalls: client.Calls(), SecondError: err}
+	return ContextRequestOutcome{FirstCalls: firstCalls, SecondError: err}
 }

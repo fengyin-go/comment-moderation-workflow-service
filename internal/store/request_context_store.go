@@ -5,11 +5,8 @@ import (
 	"context"
 )
 
-type RequestContextStore struct{ first context.Context }
+type RequestContextStore struct{}
 
 func (s *RequestContextStore) Context(req model.ContextRequest) context.Context {
-	if s.first == nil {
-		s.first = req.Context
-	}
-	return s.first
+	return req.Context
 }

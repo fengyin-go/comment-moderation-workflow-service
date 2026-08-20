@@ -9,5 +9,5 @@ type ContextRequest struct {
 }
 
 func NewContextRequest(ctx context.Context, id string) ContextRequest {
-	return ContextRequest{ID: id, Context: ctx, DownstreamContext: context.Background()}
+	return ContextRequest{ID: id, Context: ctx, DownstreamContext: ctx}
 }
